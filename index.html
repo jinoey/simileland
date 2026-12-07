@@ -289,25 +289,27 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 /* ---------- 인트로: 문구 → 웰컴 → 메인, 사운드 ---------- */
 (()=>{const $=q=>document.querySelector(q),intro=$('#intro'),gate=$('#gate'),slogan=$('#slogan'),welcome=$('#welcome');
  const WORDS=['we','wanna','make','you','smile'],imgs=[...slogan.querySelectorAll('img')];
- const bgm=$('#bgm'),k1=$('#kids1'),k2=$('#kids2'),sbtn=$('#sound');let soundOn=true,voiceFile=null;
+ const bgm=$('#bgm'),k1=$('#kids1'),k2=$('#kids2'),sbtn=$('#sound');let soundOn=true;
  bgm.volume=.45;k1.volume=.28;k2.volume=.4;
- voiceFile=new Audio('snd/voice.mp3');voiceFile.preload='auto';voiceFile.addEventListener('error',()=>{voiceFile=null;});
- // 아이 목소리: 음성 파일이 있으면 그걸, 없으면 브라우저 음성을 높은 톤으로
- let kidVoice=null;
- function pickVoice(){const v=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-  kidVoice=v.find(v=>/Junior|Kid|Child|Princess|Samantha|Google US English|Karen|Zira|Aria/i.test(v.name))||v[0]||null;}
- if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
- function say(w){if(voiceFile||!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(w);u.lang='en-US';if(kidVoice)u.voice=kidVoice;u.pitch=2;u.rate=1.05;u.volume=1;speechSynthesis.speak(u);}
+ // 글자가 하나씩 튀어나올 때 귀여운 '뿅' 효과음 (WebAudio로 합성, 음이 한 칸씩 올라감)
+ let ac=null;
+ function blip(i){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime+.01,base=[523.25,659.25,783.99,880,1046.5][i],out=ac.createGain();out.gain.value=.9;out.connect(ac.destination);
+  const note=(f0,f1,st,dur,type,vol)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t+st);o.frequency.exponentialRampToValueAtTime(f1,t+st+dur*.35);
+   g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(vol,t+st+.008);g.gain.exponentialRampToValueAtTime(.0005,t+st+dur);o.connect(g);g.connect(out);o.start(t+st);o.stop(t+st+dur+.02);};
+  // 뿅: 낮은 데서 휙 올라가는 버블 소리 + 위에서 반짝이는 장난감 실로폰
+  note(base*.5,base*1.5,0,.16,'sine',.32);note(base,base,.05,.22,'triangle',.22);note(base*2,base*2,.05,.12,'square',.035);
+  if(i===4){[1,1.25,1.5,2].forEach((m,k)=>note(base*m,base*m,.16+k*.075,.32,'triangle',.18));note(base*4,base*4,.5,.5,'sine',.08);}
+ }catch(e){}}
  function playSlogan(){gate.classList.add('hide');slogan.classList.remove('hide');
-  const at=voiceFile?[200,480,880,1180,1450].map(x=>x+350):[450,1070,1690,2310,2930];
-  if(voiceFile)setTimeout(()=>{voiceFile.currentTime=0;voiceFile.play().catch(()=>{});},350);
-  WORDS.forEach((w,i)=>setTimeout(()=>{imgs[i].classList.add('on');say(w);},at[i]));
+  const at=[450,950,1450,1950,2500];
+  WORDS.forEach((w,i)=>setTimeout(()=>{imgs[i].classList.add('on');blip(i);},at[i]));
   setTimeout(()=>{slogan.classList.add('hide');welcome.classList.remove('hide');requestAnimationFrame(()=>welcome.classList.add('show'));},at[4]+1800);}
  // 자동재생이 막힌 브라우저면 한 번 클릭받고 시작 (전시용 크롬은 --autoplay-policy=no-user-gesture-required 로 바로 시작)
  let ok=false;try{const ac=new (window.AudioContext||window.webkitAudioContext)();ok=ac.state==='running';ac.close();}catch(e){}
  if(ok)playSlogan();else{gate.classList.remove('hide');gate.querySelector('button').addEventListener('click',playSlogan,{once:true});}
  function setSound(on){soundOn=on;window.sfxOn=on;[bgm,k1,k2].forEach(a=>{if(on)a.play().catch(()=>{});else a.pause();});sbtn.textContent=on?'SOUND ON':'SOUND OFF';sbtn.setAttribute('aria-pressed',on);}
- welcome.querySelector('.start').addEventListener('click',()=>{window.bgStarted=true;if('speechSynthesis'in window)speechSynthesis.cancel();
+ welcome.querySelector('.start').addEventListener('click',()=>{window.bgStarted=true;
   k2.currentTime=8;setSound(true);intro.classList.add('out');setTimeout(()=>intro.remove(),900);});
  sbtn.addEventListener('click',()=>setSound(!soundOn));
 })();
