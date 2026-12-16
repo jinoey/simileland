@@ -77,6 +77,8 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
 #welcome.show .w1{opacity:1;transform:none}
 #welcome.show .w2{opacity:1;transform:none;transition-delay:.25s}
 #welcome.show .start{opacity:1;transform:none;transition-delay:.6s}
+#copy{position:fixed;left:0;right:0;bottom:3px;z-index:3;text-align:center;font:500 10.5px/12px 'Gothic A1',sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.7),0 1px 1px rgba(0,0,0,.6);pointer-events:none}
+@media(max-width:700px){#sound,#clock{bottom:24px!important}#modes{bottom:78px!important}}
 #sound{position:fixed;left:max(4vw,16px);bottom:16px;z-index:3}
 #clock{position:fixed;left:calc(max(4vw,16px) + 128px);bottom:16px;z-index:3;display:flex;align-items:center;gap:10px;pointer-events:none}
 #clock i{display:block;width:60px;height:8px;border:2px solid var(--ink);background:linear-gradient(90deg,#ffd23a,#ff8a5a,#6a3aa8,#070b24)}
@@ -222,6 +224,7 @@ li.now .eq{visibility:visible}
 <audio id="kids1" src="snd/kids1.mp3" loop preload="auto"></audio>
 <audio id="kids2" src="snd/kids2.mp3" loop preload="auto"></audio>
 <div id="stage" aria-label="심아일랜드 섬. 건물을 누르면 정보가 열립니다"></div>
+<footer id="copy">© 2026 Jiyeon Jung. All rights reserved.</footer>
 <header>
  <h1 class="logo"><img src="welcome/logo-pixel.png" alt="SIMILE LAND"></h1>
  <nav aria-label="섬 메뉴">
